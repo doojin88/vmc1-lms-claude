@@ -1,3 +1,20 @@
+export type UserRole = 'learner' | 'instructor';
+
+export interface SignupRequest {
+  email: string;
+  password: string;
+  role: UserRole;
+  name: string;
+  phone: string;
+  termsAgreed: boolean;
+}
+
+export interface SignupResponse {
+  token: string;
+  role: UserRole;
+  userId: string;
+}
+
 export type CurrentUser = {
   id: string;
   email: string | null;
