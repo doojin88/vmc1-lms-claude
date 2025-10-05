@@ -8,10 +8,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Search, BookOpen, Users, Loader2 } from 'lucide-react';
 import { apiClient } from '@/lib/remote/api-client';
+import { useEnroll } from '@/features/enrollment/hooks/useEnroll';
+import { useToast } from '@/hooks/use-toast';
 
 export default function LearnerCoursesPage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const { toast } = useToast();
+  const enrollMutation = useEnroll();
 
   const { data: coursesData, isLoading, error } = useQuery({
     queryKey: ['courses'],
@@ -21,7 +25,17 @@ export default function LearnerCoursesPage() {
     },
   });
 
+  const { data: myCoursesData } = useQuery({
+    queryKey: ['my-courses'],
+    queryFn: async () => {
+      const response = await apiClient.get('/my-courses');
+      return response.data;
+    },
+  });
+
   const courses = coursesData || [];
+  const myCourses = myCoursesData || [];
+  const enrolledCourseIds = new Set(myCourses.map((course: any) => course.id));
 
   const categoryLabels: Record<string, string> = {
     web: '웹 개발',
@@ -43,9 +57,20 @@ export default function LearnerCoursesPage() {
     course.description?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleEnroll = (courseId: string) => {
-    // TODO: 수강 신청 API 호출
-    console.log('수강 신청:', courseId);
+  const handleEnroll = async (courseId: string, courseTitle: string) => {
+    try {
+      await enrollMutation.mutateAsync(courseId);
+      toast({
+        title: '수강신청 완료',
+        description: `"${courseTitle}" 강의 수강신청이 완료되었습니다.`,
+      });
+    } catch (error) {
+      toast({
+        title: '수강신청 실패',
+        description: error instanceof Error ? error.message : '수강신청에 실패했습니다.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const handleViewDetails = (courseId: string) => {
@@ -130,13 +155,31 @@ export default function LearnerCoursesPage() {
                           <BookOpen className="w-4 h-4 mr-1" />
                           상세보기
                         </Button>
-                        <Button
-                          variant="default"
-                          size="sm"
-                          onClick={() => handleEnroll(course.id)}
-                        >
-                          수강신청
-                        </Button>
+                        {enrolledCourseIds.has(course.id) ? (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            disabled
+                          >
+                            수강중
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => handleEnroll(course.id, course.title)}
+                            disabled={enrollMutation.isPending}
+                          >
+                            {enrollMutation.isPending ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-1 animate-spin" />
+                                신청 중...
+                              </>
+                            ) : (
+                              '수강신청'
+                            )}
+                          </Button>
+                        )}
                       </div>
                     </div>
                   </CardContent>

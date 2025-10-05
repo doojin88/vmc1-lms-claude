@@ -11,12 +11,12 @@ export const useEnroll = () => {
 
   return useMutation({
     mutationFn: async (courseId: string) => {
-      const { data } = await apiClient.post('/api/enrollments', { courseId });
+      const { data } = await apiClient.post('/enrollments', { courseId });
       return EnrollmentResponseSchema.parse(data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-courses'] });
-      router.push('/dashboard');
+      queryClient.invalidateQueries({ queryKey: ['courses'] });
     },
     onError: (error) => {
       const message = extractApiErrorMessage(error, '수강신청에 실패했습니다');
