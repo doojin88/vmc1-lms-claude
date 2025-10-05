@@ -19,7 +19,7 @@ export const createHonoApp = () => {
     return singletonApp;
   }
 
-  const app = new Hono<AppEnv>();
+  const app = new Hono<AppEnv>().basePath('/api');
 
   app.use('*', errorBoundary());
   app.use('*', withAppContext());
@@ -33,6 +33,15 @@ export const createHonoApp = () => {
   registerSubmissionRoutes(app);
   registerGradingRoutes(app);
   registerGradesRoutes(app);
+
+  app.get('/', (c) => {
+    return c.json({ message: 'Hono API is running' });
+  });
+
+  app.notFound((c) => {
+    console.log('404 - Path not found:', c.req.path);
+    return c.json({ error: 'Not Found', path: c.req.path }, 404);
+  });
 
   singletonApp = app;
 
