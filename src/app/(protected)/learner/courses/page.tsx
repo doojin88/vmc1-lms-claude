@@ -21,7 +21,7 @@ export default function LearnerCoursesPage() {
     },
   });
 
-  const courses = coursesData?.data || [];
+  const courses = coursesData || [];
 
   const categoryLabels: Record<string, string> = {
     web: '웹 개발',
@@ -114,10 +114,10 @@ export default function LearnerCoursesPage() {
                           <p>
                             카테고리: {categoryLabels[course.category] || course.category} | 난이도: {difficultyLabels[course.difficulty] || course.difficulty}
                           </p>
-                          <p>강사: {course.instructor_name}</p>
+                          <p>강사: {course.instructorName}</p>
                           <p className="flex items-center gap-1">
                             <Users className="w-4 h-4" />
-                            수강생: {course.enrollment_count || 0}명
+                            수강생: {course.enrollmentCount || 0}명
                           </p>
                         </div>
                       </div>
