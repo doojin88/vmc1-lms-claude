@@ -109,10 +109,10 @@ export default function InstructorCoursesPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>코스 목록 ({courses?.length ?? 0}개)</CardTitle>
+          <CardTitle>코스 목록 ({Array.isArray(courses) ? courses.length : 0}개)</CardTitle>
         </CardHeader>
         <CardContent>
-          {!courses || courses.length === 0 ? (
+          {!courses || !Array.isArray(courses) || courses.length === 0 ? (
             <p className="text-gray-500">아직 코스가 없습니다.</p>
           ) : (
             <div className="space-y-4">

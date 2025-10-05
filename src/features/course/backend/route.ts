@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import type { AppEnv } from '@/backend/hono/context';
+import { contextKeys } from '@/backend/hono/context';
 import { respond, failure } from '@/backend/http/response';
 import {
   CourseQuerySchema,
@@ -75,7 +76,7 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.get('/my-courses', async (c) => {
-    const userId = c.var.userId;
+    const userId = c.get(contextKeys.userId);
 
     if (!userId) {
       return c.json(
@@ -91,8 +92,8 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.get('/instructor/courses', async (c) => {
-    const userId = c.var.userId;
-    const userRole = c.var.userRole;
+    const userId = c.get(contextKeys.userId);
+    const userRole = c.get(contextKeys.userRole);
 
     if (!userId || userRole !== 'instructor') {
       return c.json(
@@ -108,8 +109,8 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.post('/instructor/courses', async (c) => {
-    const userId = c.var.userId;
-    const userRole = c.var.userRole;
+    const userId = c.get(contextKeys.userId);
+    const userRole = c.get(contextKeys.userRole);
 
     if (!userId || userRole !== 'instructor') {
       return c.json(
@@ -135,8 +136,8 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.put('/instructor/courses/:id', async (c) => {
-    const userId = c.var.userId;
-    const userRole = c.var.userRole;
+    const userId = c.get(contextKeys.userId);
+    const userRole = c.get(contextKeys.userRole);
 
     if (!userId || userRole !== 'instructor') {
       return c.json(
@@ -163,8 +164,8 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.put('/instructor/courses/:id/publish', async (c) => {
-    const userId = c.var.userId;
-    const userRole = c.var.userRole;
+    const userId = c.get(contextKeys.userId);
+    const userRole = c.get(contextKeys.userRole);
 
     if (!userId || userRole !== 'instructor') {
       return c.json(
@@ -181,8 +182,8 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.put('/instructor/courses/:id/archive', async (c) => {
-    const userId = c.var.userId;
-    const userRole = c.var.userRole;
+    const userId = c.get(contextKeys.userId);
+    const userRole = c.get(contextKeys.userRole);
 
     if (!userId || userRole !== 'instructor') {
       return c.json(
@@ -199,8 +200,8 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
   });
 
   app.delete('/instructor/courses/:id', async (c) => {
-    const userId = c.var.userId;
-    const userRole = c.var.userRole;
+    const userId = c.get(contextKeys.userId);
+    const userRole = c.get(contextKeys.userRole);
 
     if (!userId || userRole !== 'instructor') {
       return c.json(

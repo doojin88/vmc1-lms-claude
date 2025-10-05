@@ -28,6 +28,8 @@ export const contextKeys = {
   supabase: 'supabase',
   logger: 'logger',
   config: 'config',
+  userId: 'userId',
+  userRole: 'userRole',
 } as const;
 
 export const getSupabase = (c: AppContext) =>

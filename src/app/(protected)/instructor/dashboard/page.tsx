@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 
 type DashboardPageProps = {
@@ -29,12 +30,14 @@ export default function InstructorDashboardPage({ params }: DashboardPageProps) 
         />
       </div>
       <section className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-lg border border-slate-200 p-4">
-          <h2 className="text-lg font-medium">내 코스 관리</h2>
-          <p className="mt-2 text-sm text-slate-500">
-            개설한 코스 목록과 수강생 현황을 확인할 수 있습니다.
-          </p>
-        </article>
+        <Link href="/instructor/courses">
+          <article className="rounded-lg border border-slate-200 p-4 transition hover:border-slate-300 hover:shadow-md cursor-pointer">
+            <h2 className="text-lg font-medium">내 코스 관리</h2>
+            <p className="mt-2 text-sm text-slate-500">
+              개설한 코스 목록과 수강생 현황을 확인할 수 있습니다.
+            </p>
+          </article>
+        </Link>
         <article className="rounded-lg border border-slate-200 p-4">
           <h2 className="text-lg font-medium">과제 평가</h2>
           <p className="mt-2 text-sm text-slate-500">

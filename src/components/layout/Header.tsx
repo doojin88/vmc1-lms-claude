@@ -21,17 +21,33 @@ export function Header() {
   const navigation = useMemo(() => {
     if (!isAuthenticated || !user) return null;
 
-    const dashboardLink = user.role === 'instructor'
-      ? { href: '/instructor/dashboard', label: '강사 대시보드' }
-      : { href: '/learner/dashboard', label: '학습자 대시보드' };
+    if (user.role === 'instructor') {
+      return (
+        <nav className="flex items-center gap-4">
+          <Link
+            href="/instructor/dashboard"
+            className="text-sm text-slate-300 transition hover:text-white"
+          >
+            강사 대시보드
+          </Link>
+        </nav>
+      );
+    }
 
+    // 학습자 메뉴
     return (
       <nav className="flex items-center gap-4">
         <Link
-          href={dashboardLink.href}
+          href="/learner/dashboard"
           className="text-sm text-slate-300 transition hover:text-white"
         >
-          {dashboardLink.label}
+          학습자 대시보드
+        </Link>
+        <Link
+          href="/learner/courses"
+          className="text-sm text-slate-300 transition hover:text-white"
+        >
+          강의 목록
         </Link>
       </nav>
     );

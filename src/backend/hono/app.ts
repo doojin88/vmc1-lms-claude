@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { errorBoundary } from '@/backend/middleware/error';
 import { withAppContext } from '@/backend/middleware/context';
 import { withSupabase } from '@/backend/middleware/supabase';
+import { withAuth } from '@/backend/middleware/auth';
 import { registerExampleRoutes } from '@/features/example/backend/route';
 import { registerAuthRoutes } from '@/features/auth/backend/route';
 import { registerCourseRoutes } from '@/features/course/backend/route';
@@ -24,6 +25,7 @@ export const createHonoApp = () => {
   app.use('*', errorBoundary());
   app.use('*', withAppContext());
   app.use('*', withSupabase());
+  app.use('*', withAuth());
 
   registerExampleRoutes(app);
   registerAuthRoutes(app);
