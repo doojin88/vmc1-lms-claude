@@ -7,6 +7,7 @@ import { registerAuthRoutes } from '@/features/auth/backend/route';
 import { registerCourseRoutes } from '@/features/course/backend/route';
 import { registerEnrollmentRoutes } from '@/features/enrollment/backend/route';
 import { registerAssignmentRoutes } from '@/features/assignment/backend/route';
+import { registerSubmissionRoutes } from '@/features/submission/backend/route';
 import type { AppEnv } from '@/backend/hono/context';
 
 let singletonApp: Hono<AppEnv> | null = null;
@@ -27,6 +28,7 @@ export const createHonoApp = () => {
   registerCourseRoutes(app);
   registerEnrollmentRoutes(app);
   registerAssignmentRoutes(app);
+  registerSubmissionRoutes(app);
 
   singletonApp = app;
 
