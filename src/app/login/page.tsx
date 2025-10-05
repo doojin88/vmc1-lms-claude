@@ -15,17 +15,26 @@ export default function LoginPage({ params }: LoginPageProps) {
   void params;
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { refresh, isAuthenticated } = useCurrentUser();
+  const { refresh, isAuthenticated, user } = useCurrentUser();
   const [formState, setFormState] = useState({ email: "", password: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isAuthenticated) {
-      const redirectedFrom = searchParams.get("redirectedFrom") ?? "/";
-      router.replace(redirectedFrom);
+    if (isAuthenticated && user) {
+      const redirectedFrom = searchParams.get("redirectedFrom");
+
+      // redirectedFrom이 있으면 그곳으로, 없으면 role에 따라 대시보드로
+      if (redirectedFrom) {
+        router.replace(redirectedFrom);
+      } else {
+        const dashboardPath = user.role === 'instructor'
+          ? '/instructor/dashboard'
+          : '/learner/dashboard';
+        router.replace(dashboardPath);
+      }
     }
-  }, [isAuthenticated, router, searchParams]);
+  }, [isAuthenticated, user, router, searchParams]);
 
   const handleChange = useCallback(
     (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,8 +63,7 @@ export default function LoginPage({ params }: LoginPageProps) {
 
         if (nextAction === "success") {
           await refresh();
-          const redirectedFrom = searchParams.get("redirectedFrom") ?? "/";
-          router.replace(redirectedFrom);
+          // refresh 후 user 정보가 업데이트되면 useEffect에서 리다이렉트 처리
         } else {
           setErrorMessage(nextAction);
         }
@@ -65,7 +73,7 @@ export default function LoginPage({ params }: LoginPageProps) {
         setIsSubmitting(false);
       }
     },
-    [formState.email, formState.password, refresh, router, searchParams]
+    [formState.email, formState.password, refresh]
   );
 
   if (isAuthenticated) {
