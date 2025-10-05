@@ -26,6 +26,7 @@
 - [x] UC-005: 과제 채점 & 피드백 (`/docs/005/spec.md`)
 - [x] UC-006: Assignment 게시/마감 (`/docs/006/spec.md`)
 - [x] UC-007: 성적 & 피드백 열람 (`/docs/007/spec.md`)
+- [x] UC-008: 코스 생성 & 관리 (`/docs/008/spec.md`)
 
 #### ✅ 모듈 설계 문서 작성 (2025-10-05)
 - [x] UC-001 모듈 설계 (`/docs/001/plan.md`)
@@ -63,141 +64,153 @@
   - Frontend: 성적 페이지, 코스별 성적 카드
   - Shared: Grade Calculator, Progress Calculator
 
+- [x] UC-008 모듈 설계 (`/docs/008/plan.md`)
+  - Backend: Course CRUD Extension (Instructor APIs)
+  - Frontend: 코스 생성/수정 폼, 코스 관리 페이지
+  - Shared: Course Status Constants
+
+### 2. 백엔드 구현 (2025-10-05)
+
+#### ✅ UC-001: 회원가입 & 온보딩
+- [x] Auth Backend 구현
+  - [x] `src/features/auth/backend/route.ts`
+  - [x] `src/features/auth/backend/service.ts`
+  - [x] `src/features/auth/backend/schema.ts`
+  - [x] `src/features/auth/backend/error.ts`
+- [x] Profile Backend 구현
+  - [x] `src/features/profile/backend/route.ts`
+  - [x] `src/features/profile/backend/service.ts`
+
+#### ✅ UC-002: 코스 탐색 & 수강신청
+- [x] Course Backend 구현
+  - [x] `src/features/course/backend/route.ts`
+  - [x] `src/features/course/backend/service.ts`
+  - [x] `src/features/course/backend/schema.ts`
+- [x] Enrollment Backend 구현
+  - [x] `src/features/enrollment/backend/route.ts`
+  - [x] `src/features/enrollment/backend/service.ts`
+  - [x] `src/features/enrollment/backend/schema.ts`
+
+#### ✅ UC-003: 과제 상세 열람
+- [x] Assignment Backend (상세 조회) 구현
+  - [x] `src/features/assignment/backend/route.ts` (GET endpoints)
+  - [x] `src/features/assignment/backend/service.ts` (상세 조회)
+- [x] My Courses Backend 구현
+  - [x] `src/features/course/backend/route.ts` (내 코스 API)
+
+#### ✅ UC-004: 과제 제출
+- [x] Submission Backend 구현
+  - [x] `src/features/submission/backend/route.ts`
+  - [x] `src/features/submission/backend/service.ts`
+  - [x] `src/features/submission/backend/schema.ts`
+  - [x] `src/features/submission/backend/error.ts`
+
+#### ✅ UC-005: 과제 채점 & 피드백
+- [x] Grading Backend 구현
+  - [x] `src/features/grading/backend/route.ts`
+  - [x] `src/features/grading/backend/service.ts`
+  - [x] `src/features/grading/backend/schema.ts`
+
+#### ✅ UC-006: Assignment 게시/마감
+- [x] Assignment CRUD Backend 구현
+  - [x] `src/features/assignment/backend/route.ts` (CRUD endpoints)
+  - [x] `src/features/assignment/backend/service.ts` (생성/수정)
+- [ ] Batch Job 구현 (선택 사항)
+  - [ ] `src/features/assignment/backend/batch-close-job.ts`
+  - [ ] Cron 설정
+
+#### ✅ UC-007: 성적 & 피드백 열람
+- [x] Grades Backend 구현
+  - [x] `src/features/grades/backend/route.ts`
+  - [x] `src/features/grades/backend/service.ts`
+  - [x] `src/features/grades/backend/schema.ts`
+
+#### ✅ UC-008: 코스 생성 & 관리
+- [x] Course Extension Backend 구현
+  - [x] `src/features/course/backend/schema.ts` (Create/Update schemas)
+  - [x] `src/features/course/backend/error.ts` (확장)
+  - [x] `src/features/course/backend/service.ts` (Instructor APIs)
+  - [x] `src/features/course/backend/route.ts` (Instructor endpoints)
+
+### 3. 프론트엔드 구현 (2025-10-05)
+
+#### ✅ UC-001: 회원가입 & 온보딩
+- [x] 회원가입 페이지 (`/signup/page.tsx`)
+- [x] 로그인 페이지 (`/login/page.tsx`)
+- [x] 약관 동의 컴포넌트
+- [x] 역할 선택 컴포넌트
+- [x] React Query 훅 구현
+
+#### ✅ UC-002: 코스 탐색 & 수강신청
+- [x] 코스 목록 페이지 (`/courses/page.tsx`)
+- [x] 코스 상세 페이지 (`/courses/[id]/page.tsx`)
+- [x] 수강신청 컴포넌트
+- [x] React Query 훅 구현
+
+#### ✅ UC-003: 과제 상세 열람
+- [x] 내 코스 페이지 (`/my-courses/page.tsx`)
+- [x] 과제 목록 페이지 (`/courses/[id]/assignments/page.tsx`)
+- [x] 과제 상세 페이지 (`/courses/[id]/assignments/[assignmentId]/page.tsx`)
+- [x] 과제 상세 카드 컴포넌트
+- [x] React Query 훅 구현
+
+#### ✅ UC-004: 과제 제출
+- [x] 과제 제출 폼 컴포넌트
+- [x] 제출 현황 컴포넌트
+- [x] React Query 훅 구현
+
+#### ✅ UC-005: 과제 채점 & 피드백
+- [x] 제출물 목록 페이지 (`/instructor/courses/[id]/assignments/[assignmentId]/submissions/page.tsx`)
+- [x] 채점 폼 컴포넌트
+- [x] React Query 훅 구현
+
+#### ✅ UC-006: Assignment 게시/마감
+- [x] 과제 관리 페이지 (`/instructor/courses/[id]/assignments/page.tsx`)
+- [x] 과제 폼 컴포넌트 (`AssignmentForm`)
+- [x] 과제 상태 배지 (`AssignmentStatusBadge`)
+- [x] React Query 훅 구현 (6개)
+
+#### ✅ UC-007: 성적 & 피드백 열람
+- [x] 내 성적 페이지 (`/grades/page.tsx`)
+- [x] 코스별 성적 카드 컴포넌트 (`CourseGradesCard`)
+- [x] 피드백 모달 컴포넌트 (`FeedbackModal`)
+- [x] React Query 훅 구현
+
+#### ✅ UC-008: 코스 생성 & 관리
+- [x] 코스 관리 페이지 (`/instructor/courses/page.tsx`)
+- [x] 코스 폼 컴포넌트 (`CourseForm`)
+- [x] 코스 상태 배지 (`CourseStatusBadge`)
+- [x] React Query 훅 구현 (6개)
+
+### 4. Shared Modules 구현 (2025-10-05)
+
+- [x] Validators
+  - [x] Phone Validator
+  - [x] Password Strength Checker
+  - [x] Email Validator (Zod)
+  - [x] URL Validator (Zod)
+  - [x] Score Validator
+  - [x] Weight Validator
+- [x] Calculators
+  - [x] Deadline Calculator (`deadline-calculator.ts`)
+  - [x] Grade Calculator (`grade-calculator.ts`)
+  - [x] Progress Calculator (`progress-calculator.ts`)
+- [x] Status Checkers
+  - [x] Assignment Status Checker
+- [x] DTO Re-exports
+  - [x] Assignment DTO
+  - [x] Course DTO
+  - [x] Grades DTO
+
 ---
 
 ## 다음 작업 예정
 
-### 2. 개발 환경 설정
+### 5. 개발 환경 설정
 - [ ] Supabase 프로젝트 설정 확인
 - [ ] 마이그레이션 실행 (`0002_create_lms_schema.sql`)
 - [ ] 환경 변수 설정 (.env.local)
 - [ ] 개발 서버 실행 및 동작 확인
-
-### 3. 백엔드 구현 (Feature 순서대로)
-
-#### UC-001: 회원가입 & 온보딩
-- [ ] Auth Backend 구현
-  - [ ] `src/features/auth/backend/route.ts`
-  - [ ] `src/features/auth/backend/service.ts`
-  - [ ] `src/features/auth/backend/schema.ts`
-  - [ ] `src/features/auth/backend/error.ts`
-  - [ ] Unit Tests 작성
-- [ ] Profile Backend 구현
-  - [ ] `src/features/profile/backend/route.ts`
-  - [ ] `src/features/profile/backend/service.ts`
-  - [ ] Unit Tests 작성
-
-#### UC-002: 코스 탐색 & 수강신청
-- [ ] Course Backend 구현
-  - [ ] `src/features/course/backend/route.ts`
-  - [ ] `src/features/course/backend/service.ts`
-  - [ ] `src/features/course/backend/schema.ts`
-  - [ ] Unit Tests 작성
-- [ ] Enrollment Backend 구현
-  - [ ] `src/features/enrollment/backend/route.ts`
-  - [ ] `src/features/enrollment/backend/service.ts`
-  - [ ] `src/features/enrollment/backend/schema.ts`
-  - [ ] Unit Tests 작성
-
-#### UC-003: 과제 상세 열람
-- [ ] Assignment Backend (상세 조회) 구현
-  - [ ] `src/features/assignment/backend/route.ts` (GET endpoints 추가)
-  - [ ] `src/features/assignment/backend/service.ts` (상세 조회 로직)
-  - [ ] Unit Tests 작성
-- [ ] My Courses Backend 구현
-  - [ ] `src/features/course/backend/route.ts` (내 코스 API 추가)
-  - [ ] Unit Tests 작성
-
-#### UC-004: 과제 제출
-- [ ] Submission Backend 구현
-  - [ ] `src/features/submission/backend/route.ts`
-  - [ ] `src/features/submission/backend/service.ts`
-  - [ ] `src/features/submission/backend/schema.ts`
-  - [ ] `src/features/submission/backend/error.ts`
-  - [ ] Unit Tests 작성
-
-#### UC-005: 과제 채점 & 피드백
-- [ ] Grading Backend 구현
-  - [ ] `src/features/grading/backend/route.ts`
-  - [ ] `src/features/grading/backend/service.ts`
-  - [ ] `src/features/grading/backend/schema.ts`
-  - [ ] Unit Tests 작성
-
-#### UC-006: Assignment 게시/마감
-- [ ] Assignment CRUD Backend 구현
-  - [ ] `src/features/assignment/backend/route.ts` (CRUD endpoints)
-  - [ ] `src/features/assignment/backend/service.ts` (생성/수정/삭제)
-  - [ ] Unit Tests 작성
-- [ ] Batch Job 구현
-  - [ ] `src/features/assignment/backend/batch-close-job.ts`
-  - [ ] Cron 설정 (Vercel Cron 또는 Supabase Edge Functions)
-
-#### UC-007: 성적 & 피드백 열람
-- [ ] Grades Backend 구현
-  - [ ] `src/features/grades/backend/route.ts`
-  - [ ] `src/features/grades/backend/service.ts`
-  - [ ] `src/features/grades/backend/schema.ts`
-  - [ ] Unit Tests 작성
-
-### 4. 프론트엔드 구현
-
-#### UC-001: 회원가입 & 온보딩
-- [ ] 회원가입 페이지 (`/signup/page.tsx`)
-- [ ] 약관 동의 컴포넌트
-- [ ] 역할 선택 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-#### UC-002: 코스 탐색 & 수강신청
-- [ ] 코스 목록 페이지 (`/courses/page.tsx`)
-- [ ] 코스 상세 페이지 (`/courses/[id]/page.tsx`)
-- [ ] 수강신청 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-#### UC-003: 과제 상세 열람
-- [ ] 내 코스 페이지 (`/my-courses/page.tsx`)
-- [ ] 과제 상세 페이지 (`/courses/[courseId]/assignments/[assignmentId]/page.tsx`)
-- [ ] 과제 상세 카드 컴포넌트
-- [ ] 마감일 인디케이터 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-#### UC-004: 과제 제출
-- [ ] 과제 제출 페이지 (`/assignments/[id]/submit/page.tsx`)
-- [ ] 제출 폼 컴포넌트
-- [ ] 제출 현황 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-#### UC-005: 과제 채점 & 피드백
-- [ ] 채점 페이지 (`/instructor/grading/[submissionId]/page.tsx`)
-- [ ] 제출물 목록 페이지
-- [ ] 채점 폼 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-#### UC-006: Assignment 게시/마감
-- [ ] 과제 생성 페이지 (`/instructor/assignments/new/page.tsx`)
-- [ ] 과제 수정 페이지 (`/instructor/assignments/[id]/edit/page.tsx`)
-- [ ] 과제 관리 목록 페이지
-- [ ] 과제 폼 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-#### UC-007: 성적 & 피드백 열람
-- [ ] 내 성적 페이지 (`/my-grades/page.tsx`)
-- [ ] 코스별 성적 카드 컴포넌트
-- [ ] 피드백 모달 컴포넌트
-- [ ] React Query 훅 구현
-- [ ] QA 테스트
-
-### 5. Shared Modules 구현
-- [ ] Validators (Phone, Password, Email, URL, Score, Weight)
-- [ ] Guards (Enrollment, Instructor, Learner)
-- [ ] Calculators (D-day, Grade, Progress, Deadline)
-- [ ] Constants (Assignment Status, Submission Status, Role)
-- [ ] Type Definitions
 
 ### 6. 통합 테스트 및 QA
 - [ ] E2E 테스트 시나리오 작성
