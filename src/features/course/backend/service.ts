@@ -128,3 +128,55 @@ export const getCourseById = async (
 
   return success(mapped);
 };
+
+export const getMyCourses = async (
+  client: SupabaseClient,
+  userId: string
+): Promise<HandlerResult<CourseResponse[], CourseServiceError, unknown>> => {
+  const { data, error } = await client
+    .from(ENROLLMENTS_TABLE)
+    .select(
+      `
+      courses!enrollments_course_id_fkey(
+        id,
+        instructor_id,
+        title,
+        description,
+        category,
+        difficulty,
+        status,
+        created_at,
+        updated_at,
+        profiles!courses_instructor_id_fkey(name)
+      )
+    `
+    )
+    .eq('user_id', userId);
+
+  if (error) {
+    return failure(500, courseErrorCodes.fetchError, error.message);
+  }
+
+  const courses = (data as unknown[])
+    .map((row: unknown) => {
+      const r = row as { courses: Record<string, unknown> };
+      if (!r.courses) return null;
+      const c = r.courses;
+      return {
+        id: String(c.id),
+        instructorId: String(c.instructor_id),
+        instructorName: (c.profiles as { name: string } | null)?.name ?? 'Unknown',
+        title: String(c.title),
+        description: c.description as string | null,
+        category: c.category as string | null,
+        difficulty: c.difficulty as string | null,
+        status: c.status as 'draft' | 'published' | 'archived',
+        enrollmentCount: 0,
+        createdAt: String(c.created_at),
+        updatedAt: String(c.updated_at),
+      };
+    })
+    .filter((c) => c !== null) as CourseResponse[];
+
+  return success(courses);
+};

@@ -2,7 +2,7 @@ import type { Hono } from 'hono';
 import type { AppEnv } from '@/backend/hono/context';
 import { respond, failure } from '@/backend/http/response';
 import { CourseQuerySchema, CourseParamsSchema } from './schema';
-import { getPublishedCourses, getCourseById } from './service';
+import { getPublishedCourses, getCourseById, getMyCourses } from './service';
 
 const getSupabase = (c: AppEnv['Variables']) => {
   const supabase = c.supabase;
@@ -55,6 +55,22 @@ export const registerCourseRoutes = (app: Hono<AppEnv>) => {
 
     const supabase = getSupabase(c.var);
     const result = await getCourseById(supabase, parsed.data.id);
+
+    return respond(c, result);
+  });
+
+  app.get('/my-courses', async (c) => {
+    const userId = c.var.userId;
+
+    if (!userId) {
+      return c.json(
+        { error: { code: 'UNAUTHORIZED', message: '인증이 필요합니다' } },
+        401
+      );
+    }
+
+    const supabase = getSupabase(c.var);
+    const result = await getMyCourses(supabase, userId);
 
     return respond(c, result);
   });
