@@ -14,6 +14,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/browser-client";
 import type {
   CurrentUserContextValue,
   CurrentUserSnapshot,
+  UserRole,
 } from "../types";
 
 const CurrentUserContext = createContext<CurrentUserContextValue | null>(null);
@@ -37,16 +38,26 @@ export const CurrentUserProvider = ({
     try {
       const result = await supabase.auth.getUser();
 
-      const nextSnapshot = match(result)
-        .with({ data: { user: P.nonNullable } }, ({ data }) => ({
-          status: "authenticated" as const,
-          user: {
-            id: data.user.id,
-            email: data.user.email,
-            appMetadata: data.user.app_metadata ?? {},
-            userMetadata: data.user.user_metadata ?? {},
-          },
-        }))
+      const nextSnapshot = await match(result)
+        .with({ data: { user: P.nonNullable } }, async ({ data }) => {
+          // profiles 테이블에서 role 정보 조회
+          const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', data.user.id)
+            .single<{ role: string }>();
+
+          return {
+            status: "authenticated" as const,
+            user: {
+              id: data.user.id,
+              email: data.user.email,
+              role: profile?.role as UserRole | undefined,
+              appMetadata: data.user.app_metadata ?? {},
+              userMetadata: data.user.user_metadata ?? {},
+            },
+          };
+        })
         .otherwise(() => ({ status: "unauthenticated" as const, user: null }));
 
       setSnapshot(nextSnapshot);
