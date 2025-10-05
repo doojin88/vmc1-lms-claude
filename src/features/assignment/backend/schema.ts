@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { weightSchema } from '@/lib/validators/weight';
 
 export const AssignmentParamsSchema = z.object({
   id: z.string().uuid(),
@@ -52,3 +53,56 @@ export const CourseAssignmentsResponseSchema = z.object({
 
 export type AssignmentDetailResponse = z.infer<typeof AssignmentDetailResponseSchema>;
 export type CourseAssignmentsResponse = z.infer<typeof CourseAssignmentsResponseSchema>;
+
+// UC-006: Assignment 생성/수정/마감 스키마
+export const AssignmentCreateRequestSchema = z
+  .object({
+    courseId: z.string().uuid(),
+    title: z.string().min(1, '제목을 입력해주세요'),
+    description: z.string().optional(),
+    dueDate: z.string().datetime(),
+    weight: weightSchema,
+    allowLate: z.boolean().default(false),
+    allowResubmit: z.boolean().default(false),
+    status: z.enum(['draft', 'published']).optional().default('draft'),
+  })
+  .refine((data) => new Date(data.dueDate) > new Date(), {
+    message: '마감일은 현재 시각 이후로 설정해주세요',
+    path: ['dueDate'],
+  });
+
+export const AssignmentUpdateRequestSchema = z.object({
+  title: z.string().min(1).optional(),
+  description: z.string().optional(),
+  dueDate: z.string().datetime().optional(),
+  weight: weightSchema.optional(),
+  allowLate: z.boolean().optional(),
+  allowResubmit: z.boolean().optional(),
+});
+
+export const AssignmentQuerySchema = z.object({
+  courseId: z.string().uuid(),
+});
+
+export const AssignmentResponseSchema = z.object({
+  id: z.string().uuid(),
+  courseId: z.string().uuid(),
+  title: z.string(),
+  description: z.string().nullable(),
+  dueDate: z.string(),
+  weight: z.number(),
+  allowLate: z.boolean(),
+  allowResubmit: z.boolean(),
+  status: z.enum(['draft', 'published', 'closed']),
+  submissionCount: z.number().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+
+export type AssignmentCreateRequest = z.infer<
+  typeof AssignmentCreateRequestSchema
+>;
+export type AssignmentUpdateRequest = z.infer<
+  typeof AssignmentUpdateRequestSchema
+>;
+export type AssignmentResponse = z.infer<typeof AssignmentResponseSchema>;
