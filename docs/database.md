@@ -58,6 +58,23 @@
 출력: 과제별 점수/상태 + 코스 총점
 ```
 
+### 8. 코스 생성 & 관리
+```
+입력: instructor_id, title, description, category, difficulty, curriculum
+검증: category, difficulty 필수 입력
+→ courses 레코드 생성 (status='draft')
+게시: status → 'published' (학습자에게 노출)
+보관: status → 'archived' (수강신청 불가)
+```
+
+### 9. 코스 평가
+```
+입력: course_id, user_id, rating (1~5), review
+검증: enrollments에서 수강 확인, 중복 평가 확인
+→ course_ratings 레코드 생성
+→ courses.average_rating, courses.total_ratings 업데이트
+```
+
 ---
 
 ## 데이터베이스 스키마
@@ -69,10 +86,11 @@ auth.users (Supabase Auth)
 profiles (사용자 프로필)
     ├→ terms_agreements (약관 동의)
     ├→ courses (강사가 생성한 코스)
-    ├→ enrollments (학습자 수강신청)
-    └→ submissions (과제 제출물)
-         ↑
-    assignments (코스별 과제)
+    │   ├→ course_ratings (코스 평점)
+    │   └→ assignments (코스별 과제)
+    │        ↓
+    │   submissions (과제 제출물)
+    └→ enrollments (학습자 수강신청)
 ```
 
 ---
@@ -86,6 +104,7 @@ profiles (사용자 프로필)
 | role | TEXT | NOT NULL, CHECK | 'learner' or 'instructor' |
 | name | TEXT | NOT NULL | 사용자 이름 |
 | phone | TEXT | NOT NULL | 휴대폰번호 |
+| bio | TEXT | | 자기소개 (강사용) |
 | created_at | TIMESTAMPTZ | DEFAULT NOW() | 생성일시 |
 | updated_at | TIMESTAMPTZ | DEFAULT NOW() | 수정일시 |
 
@@ -98,6 +117,7 @@ profiles (사용자 프로필)
 |------|------|----------|------|
 | id | UUID | PK | 약관동의 ID |
 | user_id | UUID | FK → profiles(id), NOT NULL | 사용자 ID |
+| terms_version | TEXT | NOT NULL, DEFAULT '1.0' | 약관 버전 |
 | agreed_at | TIMESTAMPTZ | NOT NULL, DEFAULT NOW() | 동의 일시 |
 | created_at | TIMESTAMPTZ | DEFAULT NOW() | 생성일시 |
 
@@ -112,8 +132,11 @@ profiles (사용자 프로필)
 | instructor_id | UUID | FK → profiles(id), NOT NULL | 강사 ID |
 | title | TEXT | NOT NULL | 코스 제목 |
 | description | TEXT | | 코스 설명 |
-| category | TEXT | | 카테고리 |
-| difficulty | TEXT | | 난이도 |
+| category | TEXT | NOT NULL | 카테고리 (필수) |
+| difficulty | TEXT | NOT NULL | 난이도 (필수) |
+| curriculum | TEXT | | 커리큘럼 정보 |
+| average_rating | NUMERIC(3,2) | DEFAULT 0.00, CHECK (0~5) | 평균 평점 |
+| total_ratings | INTEGER | DEFAULT 0 | 총 평가 수 |
 | status | TEXT | NOT NULL, CHECK, DEFAULT 'draft' | 'draft', 'published', 'archived' |
 | created_at | TIMESTAMPTZ | DEFAULT NOW() | 생성일시 |
 | updated_at | TIMESTAMPTZ | DEFAULT NOW() | 수정일시 |
@@ -121,6 +144,7 @@ profiles (사용자 프로필)
 **정책**
 - `published` 상태만 학습자에게 노출
 - instructor_id는 본인 소유 코스 검증에 사용
+- category, difficulty는 필수 입력 항목
 
 ---
 
@@ -193,6 +217,28 @@ profiles (사용자 프로필)
 
 ---
 
+### 7. course_ratings
+코스 평점 및 리뷰
+
+| 컬럼 | 타입 | 제약조건 | 설명 |
+|------|------|----------|------|
+| id | UUID | PK | 평가 ID |
+| course_id | UUID | FK → courses(id), NOT NULL | 코스 ID |
+| user_id | UUID | FK → profiles(id), NOT NULL | 평가자 ID |
+| rating | INTEGER | NOT NULL, CHECK (1~5) | 평점 (1-5점) |
+| review | TEXT | | 리뷰 내용 (선택) |
+| created_at | TIMESTAMPTZ | DEFAULT NOW() | 생성일시 |
+| updated_at | TIMESTAMPTZ | DEFAULT NOW() | 수정일시 |
+
+**제약조건**
+- UNIQUE(course_id, user_id): 사용자당 코스별 1회 평가만 허용
+
+**정책**
+- 평가 후 courses.average_rating, courses.total_ratings 자동 업데이트
+- 수강 중인 학습자만 평가 가능 (enrollments 확인)
+
+---
+
 ## 인덱스
 
 ### 성능 최적화를 위한 인덱스
@@ -214,6 +260,10 @@ CREATE INDEX idx_assignments_status ON assignments(status);
 CREATE INDEX idx_submissions_assignment ON submissions(assignment_id);
 CREATE INDEX idx_submissions_user ON submissions(user_id);
 CREATE INDEX idx_submissions_status ON submissions(status);
+
+-- 평점 조회 최적화
+CREATE INDEX idx_course_ratings_course ON course_ratings(course_id);
+CREATE INDEX idx_course_ratings_user ON course_ratings(user_id);
 ```
 
 ---
@@ -239,6 +289,7 @@ $$ LANGUAGE plpgsql;
 - courses
 - assignments
 - submissions
+- course_ratings
 
 ---
 
@@ -325,4 +376,61 @@ JOIN profiles p ON s.user_id = p.id
 WHERE c.instructor_id = :instructor_id
   AND s.status = 'submitted'
 ORDER BY s.submitted_at ASC;
+```
+
+### 6. 코스 상세 조회 (강사 정보 포함)
+```sql
+SELECT
+  c.id,
+  c.title,
+  c.description,
+  c.category,
+  c.difficulty,
+  c.curriculum,
+  c.average_rating,
+  c.total_ratings,
+  c.status,
+  p.name AS instructor_name,
+  p.bio AS instructor_bio
+FROM courses c
+JOIN profiles p ON c.instructor_id = p.id
+WHERE c.id = :course_id;
+```
+
+### 7. 코스 평균 평점 계산 및 업데이트
+```sql
+-- 평점 계산
+SELECT
+  course_id,
+  AVG(rating) AS avg_rating,
+  COUNT(*) AS total_count
+FROM course_ratings
+WHERE course_id = :course_id
+GROUP BY course_id;
+
+-- 코스 테이블 업데이트
+UPDATE courses
+SET
+  average_rating = (SELECT AVG(rating) FROM course_ratings WHERE course_id = :course_id),
+  total_ratings = (SELECT COUNT(*) FROM course_ratings WHERE course_id = :course_id),
+  updated_at = NOW()
+WHERE id = :course_id;
+```
+
+### 8. 평점이 높은 코스 목록
+```sql
+SELECT
+  c.id,
+  c.title,
+  c.category,
+  c.difficulty,
+  c.average_rating,
+  c.total_ratings,
+  p.name AS instructor_name
+FROM courses c
+JOIN profiles p ON c.instructor_id = p.id
+WHERE c.status = 'published'
+  AND c.total_ratings > 0
+ORDER BY c.average_rating DESC, c.total_ratings DESC
+LIMIT 10;
 ```
