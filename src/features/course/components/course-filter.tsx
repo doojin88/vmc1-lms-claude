@@ -51,11 +51,6 @@ export const CourseFilter = ({ filters, onChange }: CourseFilterProps) => {
           </SelectContent>
         </Select>
       </div>
-
-      <div className="text-sm text-gray-600">
-        <p>카테고리와 난이도 필터는 간단한 구현을 위해 생략되었습니다.</p>
-        <p>필요시 Select multiple 또는 Checkbox 그룹으로 구현하세요.</p>
-      </div>
     </div>
   );
 };

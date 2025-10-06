@@ -12,7 +12,7 @@ export const useCourses = (filters: CourseFilters) => {
   return useQuery({
     queryKey: ['courses', filters],
     queryFn: async () => {
-      const { data } = await apiClient.get(`/api/courses${queryString}`);
+      const { data } = await apiClient.get(`/courses${queryString}`);
       return CourseListResponseSchema.parse(data);
     },
     staleTime: 5 * 60 * 1000,

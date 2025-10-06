@@ -19,8 +19,21 @@ export function Header() {
   }, [refresh, router]);
 
   const navigation = useMemo(() => {
-    if (!isAuthenticated || !user) return null;
+    // 비로그인 상태: 강의 목록만 표시
+    if (!isAuthenticated || !user) {
+      return (
+        <nav className="flex items-center gap-4">
+          <Link
+            href="/courses"
+            className="text-sm text-slate-300 transition hover:text-white"
+          >
+            강의 목록
+          </Link>
+        </nav>
+      );
+    }
 
+    // 강사: 강사 대시보드 + 강의 목록
     if (user.role === 'instructor') {
       return (
         <nav className="flex items-center gap-4">
@@ -30,11 +43,17 @@ export function Header() {
           >
             강사 대시보드
           </Link>
+          <Link
+            href="/courses"
+            className="text-sm text-slate-300 transition hover:text-white"
+          >
+            강의 목록
+          </Link>
         </nav>
       );
     }
 
-    // 학습자 메뉴
+    // 학습자: 학습자 대시보드 + 강의 목록
     return (
       <nav className="flex items-center gap-4">
         <Link
@@ -44,7 +63,7 @@ export function Header() {
           학습자 대시보드
         </Link>
         <Link
-          href="/learner/courses"
+          href="/courses"
           className="text-sm text-slate-300 transition hover:text-white"
         >
           강의 목록

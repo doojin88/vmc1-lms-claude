@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { EnrollButton } from '@/features/enrollment/components/enroll-button';
 import type { Course } from '../types';
 import { COURSE_CATEGORIES, COURSE_DIFFICULTIES } from '../constants';
 
@@ -33,6 +34,9 @@ export const CourseCard = ({ course, onClick }: CourseCardProps) => {
         </div>
         <div className="text-sm text-gray-500 mt-2">
           수강생 {course.enrollmentCount}명
+        </div>
+        <div className="mt-4" onClick={(e) => e.stopPropagation()}>
+          <EnrollButton courseId={course.id} />
         </div>
       </CardContent>
     </Card>

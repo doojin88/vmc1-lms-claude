@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useCurrentUser } from '@/features/auth/hooks/useCurrentUser';
+import { useMyCourses } from '@/features/course/hooks/useMyCourses';
 import { useEnroll } from '../hooks/useEnroll';
 
 interface EnrollButtonProps {
@@ -11,8 +12,15 @@ interface EnrollButtonProps {
 
 export const EnrollButton = ({ courseId }: EnrollButtonProps) => {
   const { user } = useCurrentUser();
+  const isLearner = user?.role === 'learner';
+
+  // 학습자인 경우에만 수강 중인 강의 목록 조회
+  const { data: myCourses } = useMyCourses({ enabled: isLearner });
   const enroll = useEnroll();
   const { toast } = useToast();
+
+  const isEnrolled = isLearner && (myCourses?.some((course) => course.id === courseId) ?? false);
+  const isDisabled = !user || !isLearner || enroll.isPending || isEnrolled;
 
   const handleEnroll = () => {
     if (!user) {
@@ -24,10 +32,10 @@ export const EnrollButton = ({ courseId }: EnrollButtonProps) => {
       return;
     }
 
-    if (user.role !== 'learner') {
+    if (!isLearner) {
       toast({
         title: '권한 없음',
-        description: '강사 계정은 수강신청할 수 없습니다.',
+        description: '학습자 계정만 수강신청할 수 있습니다.',
         variant: 'destructive',
       });
       return;
@@ -50,9 +58,27 @@ export const EnrollButton = ({ courseId }: EnrollButtonProps) => {
     });
   };
 
+  const getTooltipText = () => {
+    if (!user) return '로그인이 필요합니다';
+    if (!isLearner) return '학습자만 수강신청할 수 있습니다';
+    if (isEnrolled) return '이미 수강중인 강의입니다';
+    return undefined;
+  };
+
+  const getButtonText = () => {
+    if (enroll.isPending) return '처리 중...';
+    if (isEnrolled) return '수강중';
+    return '수강신청';
+  };
+
   return (
-    <Button onClick={handleEnroll} disabled={enroll.isPending}>
-      {enroll.isPending ? '처리 중...' : '수강신청'}
+    <Button
+      onClick={handleEnroll}
+      disabled={isDisabled}
+      title={getTooltipText()}
+      variant={isEnrolled ? 'secondary' : 'default'}
+    >
+      {getButtonText()}
     </Button>
   );
 };

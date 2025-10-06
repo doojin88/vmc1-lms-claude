@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 
 type DashboardPageProps = {
@@ -10,6 +11,7 @@ type DashboardPageProps = {
 export default function LearnerDashboardPage({ params }: DashboardPageProps) {
   void params;
   const { user } = useCurrentUser();
+  const router = useRouter();
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-12">
@@ -29,7 +31,10 @@ export default function LearnerDashboardPage({ params }: DashboardPageProps) {
         />
       </div>
       <section className="grid gap-4 md:grid-cols-2">
-        <article className="rounded-lg border border-slate-200 p-4">
+        <article
+          className="rounded-lg border border-slate-200 p-4 cursor-pointer hover:border-slate-300 hover:shadow-md transition-all"
+          onClick={() => router.push('/my-courses')}
+        >
           <h2 className="text-lg font-medium">내 학습 현황</h2>
           <p className="mt-2 text-sm text-slate-500">
             수강 중인 코스와 학습 진도를 확인할 수 있습니다.

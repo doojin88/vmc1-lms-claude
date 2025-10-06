@@ -14,7 +14,7 @@ export const useSignup = () => {
 
   return useMutation({
     mutationFn: async (data: SignupRequest) => {
-      const { data: response } = await apiClient.post('/api/auth/signup', data);
+      const { data: response } = await apiClient.post('/auth/signup', data);
       return SignupResponseSchema.parse(response);
     },
     onSuccess: (data) => {
